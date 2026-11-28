@@ -9,10 +9,6 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Source+Sans+3:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-/* Hallmark · job: audit · shape: Workbench, a course in focus beside its register · genre: modern-minimal · theme: custom (blue and yellow, by request)
- * hero: Settled, the course that needs work named first · nav: no nav, one wordmark and the connection state · footer: none, the workbench fills the screen · imagery: none, the status marks are typography
- * axes: light/grotesk-sans/cool · posture: restrained · contrast: pass · fold: pass · v2.0.0 */
-/* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V4 · weakest: P, an audit tool slides into a dashboard of counters, so the first thing on screen is the blocked step and the one action that clears it */
 :root {
   color-scheme: light;
   --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px;
@@ -242,7 +238,6 @@ td.mono { font-family: var(--font-figure); font-size: var(--text-xs); }
     <div class="wordmark">Semakan pentaksiran berterusan<span>IPG Kampus Darulaman</span></div>
     <div class="top-actions">
       <span class="state demo" id="state">Menyambung</span>
-      <button id="btnKunci" class="quiet">Kunci data</button>
       <button id="btnCetak" class="quiet">Cetak</button>
     </div>
   </header>
@@ -317,33 +312,16 @@ td.mono { font-family: var(--font-figure); font-size: var(--text-xs); }
   </div>
 </div>
 
-<div class="modal" id="modalKunci">
-  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="tajukKunci">
-    <h2 id="tajukKunci">Kunci data diperlukan</h2>
-    <p class="hint">Backend anda meminta kunci. Jalankan <code>tunjukKunciData()</code> dalam editor Apps Script untuk melihat nilainya, kemudian tampal di sini. Kunci disimpan dalam pelayar ini sahaja.</p>
-    <div style="margin-top: var(--space-sm)">
-      <label for="inputKunci">Kunci</label>
-      <input id="inputKunci" autocomplete="off" spellcheck="false" placeholder="24 aksara">
-    </div>
-    <div class="actions">
-      <button id="batalKunci" class="quiet">Tutup</button>
-      <button id="simpanKunci" class="primary">Simpan dan sambung</button>
-    </div>
-  </div>
-</div>
-
 <script>
 /* ============================================================
    Sistem Semakan Proses PB, IPG Kampus Darulaman
-   v1.1.0: bukti Drive, pautan bukti, kunci data, reka bentuk biru dan kuning
+   v1.2.0: kunci data dibuang sepenuhnya
    Rujukan: Buku Panduan Pentaksiran IPG (Kemas Kini 2026)
    ============================================================ */
-const VERSI = '1.1.0';
+const VERSI = '1.2.0';
 const urlAPI = 'https://script.google.com/macros/s/AKfycbzBmodOh-vIDgf7eCnYfrPJL7pFqL0M7vMHto6VfiKPA8a3i1uFFtlYNtARY3Is5Azx5Q/exec';
-const KUNCI_DATA = '';
 const MOD_DEMO = urlAPI.indexOf('GANTI_URL_EXEC_ANDA') !== -1;
 const KUNCI_STOR = 'sistem-pb-v1';
-const KUNCI_KUNCI = 'sistem-pb-kunci';
 const SAIZ_MAKS = 8 * 1024 * 1024;
 
 const STEPS = [
@@ -370,7 +348,6 @@ const BERGANTUNG = {1:[],2:[1],3:[2],4:[3],5:[4],6:[5],7:[6],8:[7],9:[8],10:[9],
 let state = {kursus:[], aktif:null};
 const muatNaik = {};
 let timersimpan = null;
-let kunci = '';
 
 const el = id => document.getElementById(id);
 const num = v => { const n = parseFloat(v); return isNaN(n) ? 0 : n; };
@@ -448,12 +425,11 @@ function kursusDemo(){
 /* ---------- API ---------- */
 async function panggil(aksi, muatan){
   if (MOD_DEMO) return demoAPI(aksi, muatan);
-  const k = kunci ? '&kunci=' + encodeURIComponent(kunci) : '';
   if (aksi === 'muat'){
-    const r = await fetch(urlAPI + '?aksi=muat' + k);
+    const r = await fetch(urlAPI + '?aksi=muat');
     return r.json();
   }
-  const r = await fetch(urlAPI + '?aksi=' + encodeURIComponent(aksi) + k, {
+  const r = await fetch(urlAPI + '?aksi=' + encodeURIComponent(aksi), {
     method: 'POST',
     headers: {'Content-Type': 'text/plain;charset=utf-8'},
     body: JSON.stringify(muatan || {})
@@ -477,10 +453,7 @@ async function muatData(){
   setState('demo', 'Menyambung');
   try{
     const r = await panggil('muat', {});
-    if (r.status !== 'ok'){
-      if (/kunci/i.test(r.message || '')){ setState('bad', 'Kunci diperlukan'); bukaKunci(); return; }
-      throw new Error(r.message || 'Ralat muat data');
-    }
+    if (r.status !== 'ok') throw new Error(r.message || 'Ralat muat data');
     state.kursus = (r.kursus || []).map(normKursus);
     if (!state.aktif && state.kursus.length) state.aktif = state.kursus[0].id;
     setState(MOD_DEMO ? 'demo' : 'live', MOD_DEMO ? 'Mod contoh' : 'Tersambung');
@@ -516,8 +489,7 @@ function simpan(){
       if (r.status !== 'ok') throw new Error(r.message || 'Gagal simpan');
       setState(MOD_DEMO ? 'demo' : 'live', MOD_DEMO ? 'Mod contoh' : 'Tersimpan');
     }catch(e){
-      setState('bad', /kunci/i.test(e.message) ? 'Kunci diperlukan' : 'Gagal simpan');
-      if (/kunci/i.test(e.message)) bukaKunci();
+      setState('bad', 'Gagal simpan');
     }
   }, 700);
 }
@@ -1031,10 +1003,6 @@ function eksportCSV(){
   URL.revokeObjectURL(a.href);
 }
 
-/* ---------- kunci ---------- */
-function bukaKunci(){ el('inputKunci').value = kunci || ''; el('modalKunci').classList.add('open'); el('inputKunci').focus(); }
-function tutupKunci(){ el('modalKunci').classList.remove('open'); }
-
 /* ---------- peristiwa ---------- */
 document.addEventListener('click', e => {
   const b = e.target.closest('.tabs button');
@@ -1049,13 +1017,6 @@ document.addEventListener('click', e => {
   if (t.dataset.pilih){ state.aktif = t.dataset.pilih; renderSemua(); return; }
   if (t.id === 'btnBaru' || t.id === 'btnBaru2'){ el('modalBaru').classList.add('open'); el('bKod').focus(); return; }
   if (t.id === 'batalBaru'){ el('modalBaru').classList.remove('open'); return; }
-  if (t.id === 'btnKunci'){ bukaKunci(); return; }
-  if (t.id === 'batalKunci'){ tutupKunci(); return; }
-  if (t.id === 'simpanKunci'){
-    kunci = el('inputKunci').value.trim();
-    localStorage.setItem(KUNCI_KUNCI, kunci);
-    tutupKunci(); muatData(); return;
-  }
   if (t.id === 'btnCetak'){ cetak(); return; }
   if (t.id === 'btnDemo' || t.id === 'btnDemo2'){
     const d = kursusDemo(); state.kursus.push(d); state.aktif = d.id; simpan(); renderSemua(); return;
@@ -1135,7 +1096,6 @@ function tampalSenarai(){
 }
 
 el('cari').addEventListener('input', renderSenarai);
-kunci = localStorage.getItem(KUNCI_KUNCI) || KUNCI_DATA || '';
 muatData();
 </script>
 </body>
