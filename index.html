@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sistem Semakan Proses PB — IPGKDA</title>
+<style>
+:root{
+  --bg:#0d1b1e; --panel:#12262a; --panel2:#163034; --line:#22464c;
+  --teks:#e8f0ef; --malap:#9db4b3; --aksen:#e0a44a; --hijau:#3fbf86;
+  --merah:#e05c5c; --kuning:#e6b34a; --biru:#5aa9d6;
+  --r:12px; --f:'Segoe UI',system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--teks);font-family:var(--f);font-size:14px;line-height:1.5}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;
+  padding:12px 18px;background:linear-gradient(90deg,#0f2a2e,#163a40);border-bottom:1px solid var(--line)}
+.brand{font-size:15px;letter-spacing:.2px}
+.brand b{color:var(--aksen)}
+.tag{font-size:11px;border:1px solid var(--line);border-radius:999px;padding:1px 8px;color:var(--malap);margin-left:6px}
+.meta{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--malap)}
+.pill{border-radius:999px;padding:2px 10px;font-size:11px;border:1px solid var(--line)}
+.pill.demo{background:#3a2d12;color:#e6c88a;border-color:#5c4820}
+.pill.ok{background:#12321f;color:#8ee0b3;border-color:#1f5c3a}
+.pill.ralat{background:#341717;color:#e9a0a0;border-color:#5c2626}
+main{display:grid;grid-template-columns:290px 1fr;min-height:calc(100vh - 54px)}
+aside{border-right:1px solid var(--line);padding:14px;display:flex;flex-direction:column;gap:10px;background:var(--panel)}
+aside h2{margin:0;font-size:12px;text-transform:uppercase;letter-spacing:.8px;color:var(--malap)}
+input,select,textarea,button{font-family:inherit;font-size:13px}
+input,select,textarea{background:#0c1f22;border:1px solid var(--line);color:var(--teks);border-radius:8px;padding:7px 9px;width:100%}
+input:focus,select:focus,textarea:focus{outline:2px solid #2e6a72;outline-offset:1px}
+button{background:var(--panel2);border:1px solid var(--line);color:var(--teks);border-radius:8px;padding:7px 12px;cursor:pointer}
+button:hover{border-color:#35707a}
+button.utama{background:var(--aksen);border-color:var(--aksen);color:#20180a;font-weight:600}
+button.bahaya{color:#f0b4b4;border-color:#5c2626}
+button:disabled{opacity:.45;cursor:not-allowed}
+#senaraiKursus{display:flex;flex-direction:column;gap:8px;overflow:auto}
+.kad{border:1px solid var(--line);border-radius:var(--r);padding:10px;background:var(--panel2);cursor:pointer}
+.kad.aktif{border-color:var(--aksen);box-shadow:0 0 0 1px var(--aksen) inset}
+.kad .kod{font-size:11px;color:var(--malap)}
+.kad .nama{font-weight:600;font-size:13px}
+.kad .bar{height:5px;background:#0b1c1f;border-radius:3px;margin-top:8px;overflow:hidden}
+.kad .bar i{display:block;height:100%;background:var(--hijau)}
+.kad .kecil{font-size:11px;color:var(--malap);margin-top:5px;display:flex;justify-content:space-between}
+section#utama{padding:16px 20px 60px;overflow:auto}
+.kosong{border:1px dashed var(--line);border-radius:var(--r);padding:34px;text-align:center;color:var(--malap)}
+.kepala{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:flex-start;
+  border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:14px}
+.kepala h1{margin:0;font-size:20px}
+.kepala .sub{color:var(--malap);font-size:12px;margin-top:3px}
+.metrik{display:flex;gap:10px;flex-wrap:wrap}
+.metrik div{border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-width:96px;background:var(--panel)}
+.metrik b{display:block;font-size:18px}
+.metrik span{font-size:11px;color:var(--malap)}
+.tabbar{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:14px}
+.tabbar button{border-radius:999px;font-size:12px;padding:6px 14px}
+.tabbar button.aktif{background:var(--aksen);color:#20180a;border-color:var(--aksen);font-weight:600}
+.panel{display:none}
+.panel.aktif{display:block}
+.fasa{margin:0 0 10px;font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--aksen)}
+.langkah{border:1px solid var(--line);border-radius:var(--r);margin-bottom:8px;background:var(--panel)}
+.langkah .hd{display:flex;gap:10px;align-items:flex-start;padding:10px 12px}
+.langkah .no{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;
+  background:#0b1c1f;border:1px solid var(--line);flex:none}
+.langkah.siap .no{background:#12321f;border-color:#2b7a4f;color:#8ee0b3}
+.langkah.na .no{background:#20262a;color:var(--malap)}
+.langkah.tersekat{opacity:.62}
+.langkah .isi{flex:1;min-width:0}
+.langkah .tajuk{font-weight:600;font-size:13px}
+.langkah .kecil{font-size:11.5px;color:var(--malap);margin-top:2px}
+.langkah .bd{padding:0 12px 12px;display:grid;gap:8px;grid-template-columns:1fr 1fr 170px}
+.langkah .bd .penuh{grid-column:1/-1}
+.langkah label{font-size:11px;color:var(--malap);display:block;margin-bottom:3px}
+.jadual{width:100%;border-collapse:collapse;font-size:12.5px}
+.jadual th,.jadual td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:middle}
+.jadual th{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--malap);font-weight:600}
+.jadual input,.jadual select{padding:5px 7px}
+.jadual td.n{width:96px}
+.jadual td.a{width:56px;text-align:center}
+.kotak{border:1px solid var(--line);border-radius:var(--r);padding:12px;background:var(--panel);margin-bottom:14px}
+.kotak h3{margin:0 0 8px;font-size:13px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.sem{display:flex;gap:9px;padding:7px 0;border-bottom:1px dashed var(--line);align-items:flex-start}
+.sem:last-child{border-bottom:0}
+.sem .tanda{width:20px;height:20px;border-radius:6px;display:grid;place-items:center;font-size:11px;font-weight:700;flex:none;margin-top:1px}
+.tanda.lulus{background:#12321f;color:#8ee0b3}
+.tanda.amaran{background:#3a2d12;color:#e6c88a}
+.tanda.gagal{background:#341717;color:#e9a0a0}
+.tanda.takdinilai{background:#20262a;color:var(--malap)}
+.sem .teks{flex:1;font-size:12.5px}
+.sem .teks small{display:block;color:var(--malap);font-size:11px}
+.ringkas{border-left:3px solid var(--aksen);padding:8px 12px;background:#10202300;font-size:12.5px;color:var(--malap)}
+.ralat-teks{color:var(--merah);font-size:12px}
+.amaran-teks{color:var(--kuning);font-size:12px}
+.ok-teks{color:var(--hijau);font-size:12px}
+.baris{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.baris.spread{justify-content:space-between}
+.unit{color:var(--malap);font-size:12px}
+.hist{display:flex;flex-direction:column;gap:3px;margin-top:8px}
+.hist .b{display:flex;align-items:center;gap:8px;font-size:11.5px}
+.hist .b .lbl{width:34px;color:var(--malap)}
+.hist .b .bar{flex:1;background:#0b1c1f;border-radius:3px;height:12px;overflow:hidden}
+.hist .b .bar i{display:block;height:100%;background:var(--biru)}
+.hist .b .n{width:26px;text-align:right;color:var(--malap)}
+.modal{position:fixed;inset:0;background:#0009;display:none;place-items:center;padding:20px;z-index:50}
+.modal.aktif{display:grid}
+.modal .dalam{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;max-width:560px;width:100%;max-height:90vh;overflow:auto}
+.modal h2{margin:0 0 12px;font-size:15px}
+#cetak{display:none}
+@media print{
+  body{background:#fff;color:#000}
+  header,aside,.tabbar,.kepala .metrik,button{display:none !important}
+  main{display:block}
+  section#utama{padding:0}
+  #cetak{display:block}
+  .panel{display:none !important}
+}
+@media(max-width:820px){
+  main{grid-template-columns:1fr}
+  aside{border-right:0;border-bottom:1px solid var(--line);flex-direction:row;flex-wrap:wrap}
+  aside h2{display:none}
+  #senaraiKursus{flex-direction:row;flex-wrap:wrap;width:100%}
+  .kad{flex:1 1 200px}
+  section#utama{padding:14px}
+  .langkah .bd{grid-template-columns:1fr 1fr}
+  .langkah .bd>div:last-child{grid-column:1/-1}
+  input,select,textarea{font-size:16px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">Sistem Semakan Proses <b>Pentaksiran Berterusan</b><span class="tag">IPGKDA</span></div>
+  <div class="meta">
+    <span id="statusSync" class="pill demo">Mod Demo</span>
+    <span class="unit" id="versiTeks"></span>
+    <button id="btnCetak" title="Cetak laporan kursus">Cetak</button>
+  </div>
+</header>
+
+<main>
+  <aside>
+    <h2>Kursus</h2>
+    <input id="cari" placeholder="Cari kod / nama kursus…">
+    <div class="baris">
+      <button class="utama" id="btnBaru" style="flex:1">+ Kursus</button>
+      <button id="btnDemo" title="Muat satu contoh kursus">Demo</button>
+    </div>
+    <div id="senaraiKursus"></div>
+  </aside>
+
+  <section id="utama">
+    <div id="kosong" class="kosong">
+      <p><strong>Belum ada kursus.</strong></p>
+      <p>Tekan <b>+ Kursus</b> untuk daftar kursus, atau <b>Demo</b> untuk melihat satu contoh lengkap (EDUP2093).</p>
+      <p class="unit">Setiap kursus akan disemak terhadap 17 langkah Carta Alir PB (Jadual 7.1) dan 15 peraturan automatik.</p>
+    </div>
+
+    <div id="kandungan" hidden>
+      <div class="kepala">
+        <div>
+          <h1 id="hNama">—</h1>
+          <div class="sub" id="hSub">—</div>
+        </div>
+        <div class="metrik" id="metrik"></div>
+      </div>
+
+      <nav class="tabbar" id="tabbar">
+        <button data-tab="proses" class="aktif">Proses (17 langkah)</button>
+        <button data-tab="semakan">Semakan Automatik</button>
+        <button data-tab="moderasi">Moderasi</button>
+        <button data-tab="taburan">Taburan Markah</button>
+        <button data-tab="tetapan">Tetapan</button>
+      </nav>
+
+      <div class="panel aktif" id="p-proses"></div>
+      <div class="panel" id="p-semakan"></div>
+      <div class="panel" id="p-moderasi"></div>
+      <div class="panel" id="p-taburan"></div>
+      <div class="panel" id="p-tetapan"></div>
+      <div id="cetak"></div>
+    </div>
+  </section>
+</main>
+
+<div class="modal" id="modalBaru"><div class="dalam">
+  <h2>Daftar kursus baharu</h2>
+  <div class="grid2">
+    <div><label>Kod kursus</label><input id="bKod" placeholder="EDUP2093"></div>
+    <div><label>Nama kursus</label><input id="bNama" placeholder="Pedagogi"></div>
+    <div><label>Program</label><input id="bProg" placeholder="PDPP"></div>
+    <div><label>Semester</label><input id="bSem" placeholder="Semester 1 / 2026"></div>
+    <div><label>Minggu kuliah</label><input id="bMinggu" type="number" value="14" min="1"></div>
+    <div><label>Wajaran PB (%)</label><input id="bWPB" type="number" value="50" min="0" max="100"></div>
+  </div>
+  <div class="baris" style="margin-top:14px;justify-content:flex-end">
+    <button id="batalBaru">Batal</button>
+    <button class="utama" id="simpanBaru">Daftar</button>
+  </div>
+</div></div>
+
+<script>
+/* ============================================================
+   Sistem Semakan Proses PB — IPGKDA  (v1.0.0)
+   Rujukan: Buku Panduan Pentaksiran IPG (Kemas Kini 2026)
+   - Jadual 7.1 Carta Alir PB (ms.94-96): 17 langkah
+   - 4.5.2 tempoh PB | 4.5.4/4.5.5 wajaran kumpulan
+   - 6.2/6.3.2/Lampiran 7 pemeriksaan & moderasi
+   - 7.2 taburan markah
+   ============================================================ */
+const VERSI = '1.0.0';
+const urlAPI = 'GANTI_URL_EXEC_ANDA';
+const KUNCI_DATA = '';   // tampal kunci dari tunjukKunciData() jika kunci diaktifkan
+const MOD_DEMO = urlAPI.indexOf('GANTI_URL_EXEC_ANDA') !== -1;
+const KUNCI_STOR = 'sistem-pb-v1';
+
+const STEPS = [
+  {no:1, fasa:'Fasa 0 · Perancangan', nama:'Menyelaras PB peringkat IPGK', pic:'PA IPG KPM / KJA / PPB', borang:'Surat pelantikan / memo / minit mesyuarat'},
+  {no:2, fasa:'Fasa 0 · Perancangan', nama:'Menyelaras PB peringkat Jabatan', pic:'KJA / Ketua Unit', borang:'JST, soalan tugasan, SP dan rubrik (ruang kerja kursus)'},
+  {no:3, fasa:'Fasa 1 · Penggubalan', nama:'Membina JST, menggubal soalan, SP dan rubrik', pic:'Pensyarah', borang:'JST (Lampiran 2/8), soalan, SP, rubrik, JSU (Lampiran 5)'},
+  {no:4, fasa:'Fasa 1 · Penggubalan', nama:'Menyemak JST, soalan, SP dan rubrik', pic:'Pakar Bidang (SME)', borang:'Lampiran 6 — Laporan Penyemakan dan Pemurnian PB'},
+  {no:5, fasa:'Fasa 1 · Penggubalan', nama:'Pengesahan soalan, SP dan rubrik', pic:'KJA / Ketua Unit', borang:'Versi terkunci + tandatangan pengesahan'},
+  {no:6, fasa:'Fasa 2 · Verifikasi perancangan', nama:'Verifikasi PB Fasa Perancangan', pic:'Pemeriksa Dalam (PD)', borang:'Senarai semak verifikasi PB (fasa perancangan)'},
+  {no:7, fasa:'Fasa 3 · Pelaksanaan', nama:'Mengedarkan dan taklimat tugasan kepada pelajar', pic:'Pensyarah', borang:'Bahan taklimat + senarai pelajar'},
+  {no:8, fasa:'Fasa 3 · Pelaksanaan', nama:'Mengumpul dan menyemak tugasan pelajar', pic:'Pensyarah', borang:'Tugasan pelajar (cap terima + kiraan lewat)'},
+  {no:9, fasa:'Fasa 3 · Pelaksanaan', nama:'Menyemak satu sampel tugasan rawak (penyelarasan SP & rubrik)', pic:'Ketua dilantik + Pensyarah', borang:'1 sampel + SP + rubrik (Lampiran 9 BPMPB)'},
+  {no:10, fasa:'Fasa 3 · Pelaksanaan', nama:'Membuat penambahbaikan pada SP dan rubrik', pic:'Ketua dilantik + Pensyarah', borang:'SP/rubrik versi 2'},
+  {no:11, fasa:'Fasa 4 · Pemeriksaan', nama:'Meneruskan semakan tugasan pelajar', pic:'Pensyarah', borang:'Skrip ditanda pen merah + maklum balas'},
+  {no:12, fasa:'Fasa 4 · Moderasi', nama:'Moderasi PB pusingan pertama', pic:'Ketua dilantik + Pensyarah', borang:'LAM-PT-04-02 (pen hijau)'},
+  {no:13, fasa:'Fasa 4 · Moderasi', nama:'Moderasi PB pusingan kedua', pic:'Ketua dilantik + Pensyarah', borang:'LAM-PT-04-02 (pen ungu)'},
+  {no:14, fasa:'Fasa 5 · Penyelarasan', nama:'Menyelaras markah', pic:'KJA / Ketua Unit / Pensyarah', borang:'LAM-PT-04-01 + LAM-PT-04-02'},
+  {no:15, fasa:'Fasa 5 · Rekod', nama:'Merekod markah dalam Borang Markah Pentaksiran', pic:'Pensyarah', borang:'LAM-PT-04-01 (+ LAM-PT-04-07 Jadual Markah)'},
+  {no:16, fasa:'Fasa 6 · Verifikasi selepas moderasi', nama:'Verifikasi pelaksanaan PB (fasa selepas moderasi)', pic:'Pemeriksa Dalam (PD)', borang:'Senarai semak + LAM-PT-04-01/02/03/04'},
+  {no:17, fasa:'Fasa 7 · Pelaporan', nama:'Mengisi markah akhir dalam e-BPBP', pic:'Pensyarah', borang:'LAM-PT-04-06 (e-BPBP, dalam talian)'}
+];
+const BERGANTUNG = {1:[],2:[1],3:[2],4:[3],5:[4],6:[5],7:[6],8:[7],9:[8],10:[9],11:[10],12:[11],13:[12],14:[13],15:[14],16:[15],17:[16]};
+const FASA_LAIN = {13:'Fasa 4 · Moderasi (jika beza ≥ ambang)', 9:'Fasa 3 · dilangkau jika 1 pemeriksa sahaja'};
+
+let state = {kursus:[], aktif:null};
+let tabAktif = 'proses';
+let timersimpan = null;
+
+/* ---------- utiliti ---------- */
+const el = id => document.getElementById(id);
+const num = v => { const n = parseFloat(v); return isNaN(n) ? 0 : n; };
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const bundar1 = v => Math.round(v * 10) / 10;
+
+function gred(m){
+  if (m >= 90) return 'A+'; if (m >= 80) return 'A'; if (m >= 75) return 'A-';
+  if (m >= 70) return 'B+'; if (m >= 65) return 'B'; if (m >= 60) return 'B-';
+  if (m >= 55) return 'C+'; if (m >= 50) return 'C'; if (m >= 40) return 'C-';
+  if (m >= 30) return 'D+'; if (m >= 20) return 'D'; if (m >= 10) return 'E'; return 'F';
+}
+const KATEGORI_GRED = g => g[0]; // A, B, C, D, E, F
+// 4.5.2: tempoh PB = separuh tempoh kuliah; hari asas = (minggu/2) x 6
+function kiraHariAsas(minggu){ const m = num(minggu); return Math.round((m / 2) * 6); }
+function kiraTempohTugasan(jppT, jppPB, hAsas){
+  const a = num(jppT), b = num(jppPB);
+  if (!b || !hAsas) return 0;
+  return Math.max(1, Math.round(a / b * hAsas));
+}
+
+/* ---------- data ---------- */
+function kursusKosong(kod, nama, prog, sem, minggu, wpb){
+  const k = {
+    id: 'k' + Date.now().toString(36),
+    kod: kod || '', nama: nama || '', program: prog || '', semester: sem || '',
+    pensyarah:'', sme:'', kja:'', pd:'',
+    minggu: num(minggu) || 14, wpb: num(wpb), wpep: 100 - (num(wpb) || 0),
+    jppPB: 10, skala: 100, pemeriksa: 1, jsu: false,
+    tugasan: [], pelajar: [], moderasi: { sampel: [] },
+    langkah: {}, bukti: { hpk:'', objektif:'', bilTajuk: 0, mukaDepan11:false, mukaDepan8:false,
+      borang0404:false, sampelAudit9:false, maklumBalas:0, laporanKja:false },
+    catatan: '', dikemaskini: Date.now()
+  };
+  for (let i = 1; i <= 17; i++) k.langkah[i] = {status:'belum', tarikh:'', catatan:''};
+  return k;
+}
+
+function kursusDemo(){
+  const k = kursusKosong('EDUP2093','Pedagogi','PDPP Ambilan Ogos 2026','Semester 1 / 2026-2027',14,50);
+  k.pensyarah = 'Dr. Erra Fazira Ahmad'; k.sme = 'Dr. Ziana Mohamad Zain';
+  k.kja = 'Dr. Awi Hanafiah'; k.pd = 'Dr. Hoi Sim Min';
+  k.pemeriksa = 2; k.jppPB = 10; k.jsu = true;
+  k.tugasan = [
+    {nama:'Penulisan akademik', jenis:'Individu', cara:'Individu', wajaran:20, jpp:5},
+    {nama:'Persembahan kumpulan', jenis:'Kumpulan', cara:'Kumpulan', wajaran:15, jpp:3},
+    {nama:'Ujian bertulis', jenis:'Individu', cara:'Individu', wajaran:15, jpp:2}
+  ];
+  k.bukti = Object.assign(k.bukti, {hpk:'1. Menganalisis teori pedagogi; 2. Merancang PdP; 3. Menilai pelaksanaan PdP',
+    objektif:'Pelajar dapat merancang satu sesi PdP lengkap berserta justifikasi teori.', bilTajuk:3,
+    mukaDepan11:true, mukaDepan8:true, maklumBalas:0});
+  [1,2,3,4,5,6,7,8,9,10,11,12].forEach(n => { k.langkah[n].status = 'siap'; k.langkah[n].tarikh = '2026-09-' + String(10+n).padStart(2,'0'); });
+  k.langkah[9].catatan = 'Sampel rawak: AG 2021152380016';
+  k.pelajar = [
+    {ag:'2021152380015', nama:'Azanah Binti Ab. Kadir', markah:65},
+    {ag:'2021152380016', nama:'Christine Santana A/P Adecasamy', markah:91.8},
+    {ag:'2021152380017', nama:'Chua Lena', markah:77.3},
+    {ag:'2021152380018', nama:'Ernie Nur Kartiena Binti Ahmad Bajuri', markah:83},
+    {ag:'2021152380019', nama:'Kamaleswary A/P Ugakanthan', markah:70.5},
+    {ag:'2021152380020', nama:'Lim Hwee Yick', markah:55},
+    {ag:'2021152380021', nama:'Lina Binti Kilat', markah:62.5},
+    {ag:'2021152380022', nama:'Nor Zainidah Binti Zainuddin', markah:32},
+    {ag:'2021152380023', nama:'Mohamad Amin Bin Zainol', markah:45},
+    {ag:'2021152380024', nama:'Mohamad Aimran Bin Sidin', markah:73.6}
+  ];
+  k.moderasi.sampel = [
+    {ag:'2021152380016', kelompok:'Tinggi', p1:91.8, p2:92.0, p3:''},
+    {ag:'2021152380017', kelompok:'Sederhana', p1:77.3, p2:72.0, p3:''},
+    {ag:'2021152380022', kelompok:'Rendah', p1:32.0, p2:33.0, p3:''}
+  ];
+  return k;
+}
+
+/* ---------- API ---------- */
+async function panggil(aksi, muatan){
+  if (MOD_DEMO) return demoAPI(aksi, muatan);
+  const kunci = KUNCI_DATA ? '&kunci=' + encodeURIComponent(KUNCI_DATA) : '';
+  if (aksi === 'muat'){
+    const r = await fetch(urlAPI + '?aksi=muat' + kunci);
+    return r.json();
+  }
+  const r = await fetch(urlAPI + '?aksi=' + encodeURIComponent(aksi) + kunci, {
+    method: 'POST', headers: {'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(muatan || {})
+  });
+  return r.json();
+}
+function bacaDemo(){ try { return JSON.parse(localStorage.getItem(KUNCI_STOR) || 'null'); } catch(e){ return null; } }
+function tulisDemo(d){ try { localStorage.setItem(KUNCI_STOR, JSON.stringify(d)); } catch(e){ setSync('ralat','Storan penuh'); } }
+function demoAPI(aksi, muatan){
+  const d = bacaDemo() || {kursus: [], versi: VERSI};
+  if (aksi === 'muat') return Promise.resolve({status:'ok', kursus: d.kursus || [], demo:true, versi: VERSI});
+  if (aksi === 'simpan'){ tulisDemo({kursus: muatan.kursus || [], versi: VERSI}); return Promise.resolve({status:'ok', demo:true}); }
+  return Promise.resolve({status:'ralat', message:'Aksi tidak dikenali: ' + aksi});
+}
+function setSync(kelas, teks){
+  const p = el('statusSync'); p.className = 'pill ' + kelas; p.textContent = teks;
+}
+
+async function muatData(){
+  setSync('demo', MOD_DEMO ? 'Menyambung…' : 'Menyambung…');
+  try{
+    const r = await panggil('muat', {});
+    if (r.status !== 'ok') throw new Error(r.message || 'Ralat muat data');
+    state.kursus = (r.kursus || []).map(normKursus);
+    if (!state.aktif && state.kursus.length) state.aktif = state.kursus[0].id;
+    setSync(MOD_DEMO ? 'demo' : 'ok', MOD_DEMO ? 'Mod Demo' : 'Tersambung');
+    renderSemua();
+  }catch(e){
+    setSync('ralat', 'Ralat sambungan');
+    el('senaraiKursus').innerHTML = '<div class="ralat-teks">' + esc(e.message) + '</div>';
+  }
+}
+function normKursus(k){
+  const asas = kursusKosong(k.kod, k.nama);
+  const g = Object.assign(asas, k);
+  g.langkah = Object.assign(asas.langkah, k.langkah || {});
+  g.bukti = Object.assign(asas.bukti, k.bukti || {});
+  g.moderasi = Object.assign({sampel:[]}, k.moderasi || {});
+  g.tugasan = k.tugasan || []; g.pelajar = k.pelajar || [];
+  g.minggu = num(g.minggu) || 14; g.skala = num(g.skala) || 100;
+  g.pemeriksa = num(g.pemeriksa) || 1; g.jppPB = num(g.jppPB) || 0;
+  return g;
+}
+function simpan(){
+  const k = kursusAktif(); if (k) k.dikemaskini = Date.now();
+  clearTimeout(timersimpan);
+  timersimpan = setTimeout(async () => {
+    setSync(MOD_DEMO ? 'demo' : 'ok', 'Menyimpan…');
+    try{
+      await panggil('simpan', {kursus: state.kursus});
+      setSync(MOD_DEMO ? 'demo' : 'ok', MOD_DEMO ? 'Mod Demo' : 'Tersimpan');
+    }catch(e){ setSync('ralat', 'Gagal simpan'); }
+  }, 600);
+}
+
+/* ---------- semakan ---------- */
+function kemajuan(k){
+  let siap = 0;
+  for (let i = 1; i <= 17; i++){
+    const st = (k.langkah[i] || {}).status;
+    if (st === 'siap' || st === 'na') siap++;
+  }
+  return siap;
+}
+function statusLangkah(k, no){
+  const st = (k.langkah[no] || {}).status || 'belum';
+  if (st !== 'belum') return {st, tersekat:false};
+  const ibu = BERGANTUNG[no] || [];
+  const tersekat = ibu.some(i => {
+    const s = (k.langkah[i] || {}).status || 'belum';
+    return !(s === 'siap' || s === 'na');
+  });
+  return {st:'belum', tersekat};
+}
+function jumlahWajaran(k){ return k.tugasan.reduce((a,t) => a + num(t.wajaran), 0); }
+function wajaranKumpulan(k){ return k.tugasan.filter(t => t.jenis === 'Kumpulan').reduce((a,t)=>a+num(t.wajaran),0); }
+function wajaranPentaksiranKumpulan(k){ return k.tugasan.filter(t => t.cara === 'Kumpulan').reduce((a,t)=>a+num(t.wajaran),0); }
+function gredTaburan(k){
+  const kira = {};
+  k.pelajar.forEach(p => { if (p.markah === '' || p.markah == null) return; const g = gred(num(p.markah)); kira[g] = (kira[g]||0)+1; });
+  return kira;
+}
+function semakSampel(k){
+  const bil = k.pelajar.length;
+  const perlu = bil >= 15 ? 9 : (bil > 0 ? 3 : 0);
+  const perKelompok = bil >= 15 ? 3 : 1;
+  const s = k.moderasi.sampel || [];
+  const kira = {Tinggi:0, Sederhana:0, Rendah:0};
+  s.forEach(x => { if (kira[x.kelompok] != null) kira[x.kelompok]++; });
+  return {bil, perlu, perKelompok, ada:s.length, kira, cukupKelompok: kira.Tinggi>=perKelompok && kira.Sederhana>=perKelompok && kira.Rendah>=perKelompok};
+}
+function ambangModerasi(k){ const sk = num(k.skala) || 100; return sk === 60 ? 3 : bundar1(0.05 * sk); }
+function keputusanSampel(x, ambang){
+  const p1 = num(x.p1), p2 = num(x.p2), p3 = (x.p3 === '' || x.p3 == null) ? null : num(x.p3);
+  if (x.p2 === '' || x.p2 == null) return {kod:'belum', beza:null, teks:'Belum dimoderasi'};
+  const b12 = bundar1(Math.abs(p1 - p2));
+  if (b12 < ambang) return {kod:'kekal', beza:b12, teks:'Beza ' + b12 + ' < ' + ambang + ' → kekal markah P1'};
+  if (p3 == null) return {kod:'pusingan2', beza:b12, teks:'Beza ' + b12 + ' ≥ ' + ambang + ' → perlu pusingan kedua (pen ungu)'};
+  const b13 = bundar1(Math.abs(p1 - p3));
+  if (b13 < ambang) return {kod:'kekal', beza:b13, teks:'Pusingan 2: beza ' + b13 + ' < ' + ambang + ' → kekal markah P1'};
+  return {kod:'selaras', beza:b13, teks:'Masih beza ' + b13 + ' ≥ ' + ambang + ' → penyelarasan; markah KJA muktamad'};
+}
+function markahSatuPerpuluhan(v){
+  if (v === '' || v == null) return true;
+  return /^-?\d+(\.\d)?$/.test(String(v).trim());
+}
+
+function jalankanSemakan(k){
+  const R = [];
+  const tambah = (id, nama, rujukan, tahap, mesej) => R.push({id, nama, rujukan, tahap, mesej});
+  const hAsas = kiraHariAsas(k.minggu);
+  const jppPB = num(k.jppPB);
+  const jum = jumlahWajaran(k);
+  const kump = wajaranKumpulan(k);
+  const pentKump = wajaranPentaksiranKumpulan(k);
+  const adaUjian = k.tugasan.some(t => /ujian|kuiz/i.test(t.nama || '') || /ujian|kuiz/i.test(t.jenis || ''));
+
+  // R1 tempoh PB
+  const tugMasa = k.tugasan.map(t => ({nama:t.nama, tempoh:kiraTempohTugasan(t.jpp, jppPB, hAsas)}));
+  if (!num(k.minggu) || !jppPB) tambah('R1','Tempoh pelaksanaan PB','4.5.2, Jadual 4.5','gagal','Minggu kuliah atau JPP PB belum diisi — tempoh tugasan tidak dapat dikira.');
+  else if (k.tugasan.length && k.tugasan.some(t => kiraTempohTugasan(t.jpp, jppPB, hAsas) > hAsas))
+    tambah('R1','Tempoh pelaksanaan PB','4.5.2, Jadual 4.5','gagal','Ada tugasan yang tempohnya melebihi tempoh PB (' + hAsas + ' hari). Periksa JPP tugasan.');
+  else tambah('R1','Tempoh pelaksanaan PB','4.5.2, Jadual 4.5','lulus', hAsas + ' hari untuk ' + k.minggu + ' minggu kuliah' + (tugMasa.length ? ' · ' + tugMasa.map(t => t.nama + '=' + t.tempoh + 'h').join(', ') : ''));
+
+  // R2 wajaran kumpulan
+  if (kump > 50) tambah('R2','Wajaran kerja kumpulan ≤ 50%','4.5.4','gagal','Kerja kumpulan ' + kump + '% melebihi had 50% daripada wajaran PB.');
+  else if (pentKump > 30) tambah('R2','Wajaran kerja kumpulan ≤ 50%','4.5.5','gagal','Pentaksiran kumpulan ' + pentKump + '% melebihi had 30% daripada wajaran PB.');
+  else tambah('R2','Wajaran kerja kumpulan ≤ 50%','4.5.4/4.5.5','lulus','Kerja kumpulan ' + kump + '% · pentaksiran kumpulan ' + pentKump + '%');
+
+  // R3 jumlah wajaran (rujukan: wajaran PB dalam MK, bukan 100)
+  const sasaran = num(k.wpb);
+  if (!k.tugasan.length) tambah('R3','Jumlah wajaran tugasan = wajaran PB','4.5.3(vii)','gagal','Belum ada tugasan didaftarkan.');
+  else if (!sasaran) tambah('R3','Jumlah wajaran tugasan = wajaran PB','4.5.3(vii)','gagal','Wajaran PB belum diisi dalam Tetapan.');
+  else if (Math.abs(jum - sasaran) > 0.1) tambah('R3','Jumlah wajaran tugasan = wajaran PB','4.5.3(vii), Lampiran 2','gagal','Jumlah wajaran tugasan ' + bundar1(jum) + '% — sepatutnya ' + bundar1(sasaran) + '% (wajaran PB dalam MK).');
+  else tambah('R3','Jumlah wajaran tugasan = wajaran PB','4.5.3(vii)','lulus','Jumlah wajaran ' + bundar1(jum) + '% = wajaran PB');
+
+  // R4 JST
+  const b = k.bukti || {};
+  if (!String(b.hpk || '').trim()) tambah('R4','JST lengkap (HPK, objektif, tajuk)','4.5.3(i-vii)','gagal','HPK belum dinyatakan.');
+  else if (!String(b.objektif || '').trim()) tambah('R4','JST lengkap (HPK, objektif, tajuk)','4.5.3(i-vii)','gagal','Objektif PB belum dinyatakan.');
+  else if (String(b.objektif).trim() === String(b.hpk).trim()) tambah('R4','JST lengkap (HPK, objektif, tajuk)','4.5.3(v)','gagal','Objektif tidak boleh mengulang HPK.');
+  else if (num(b.bilTajuk) < 2) tambah('R4','JST lengkap (HPK, objektif, tajuk)','4.5.3(ii)','amaran','Tajuk yang diuji kurang daripada 2 — skop kandungan terlalu sempit.');
+  else tambah('R4','JST lengkap (HPK, objektif, tajuk)','4.5.3','lulus','HPK, objektif dan ' + b.bilTajuk + ' tajuk direkod.');
+
+  // R5 JSU
+  if (adaUjian && !k.jsu) tambah('R5','JSU untuk ujian / kuiz','4.6(ii), Lampiran 5','gagal','Ada tugasan ujian/kuiz tetapi JSU belum disediakan.');
+  else if (adaUjian) tambah('R5','JSU untuk ujian / kuiz','4.6(ii), Lampiran 5','lulus','JSU disediakan.');
+  else tambah('R5','JSU untuk ujian / kuiz','4.6(ii), Lampiran 5','takdinilai','Tiada tugasan ujian/kuiz — tidak berkenaan.');
+
+  // R6 muka depan
+  if (!b.mukaDepan11) tambah('R6','Muka depan tugasan lengkap','4.6(iii) + 7.1(c)','gagal','11 butiran 4.6(iii) belum lengkap.');
+  else if (!b.mukaDepan8) tambah('R6','Muka depan tugasan lengkap','7.1(c)','amaran','8 butiran muka depan 7.1(c) (termasuk pengakuan maklum balas) belum lengkap.');
+  else tambah('R6','Muka depan tugasan lengkap','4.6(iii) + 7.1(c)','lulus','Kedua-dua set butiran lengkap.');
+
+  // R7 markah 1 titik perpuluhan
+  const rosak = k.pelajar.filter(p => !markahSatuPerpuluhan(p.markah)).map(p => p.ag || p.nama);
+  const rosakM = (k.moderasi.sampel || []).filter(s => ![s.p1,s.p2,s.p3].every(markahSatuPerpuluhan)).map(s => s.ag);
+  if (rosak.length || rosakM.length) tambah('R7','Markah 1 tempat perpuluhan','6.2','gagal','Markah tidak sah pada: ' + [...rosak, ...rosakM].slice(0,5).join(', '));
+  else tambah('R7','Markah 1 tempat perpuluhan','6.2','lulus','Semua markah mematuhi 1 tempat perpuluhan.');
+
+  // R8 sampel moderasi
+  const sm = semakSampel(k);
+  if (num(k.pemeriksa) <= 1) tambah('R8','Sampel moderasi','6.3.2, Lampiran 7','takdinilai','1 pemeriksa sahaja — moderasi tidak perlu; pengesahan KJA/Pemeriksa dilantik diperlukan.');
+  else if (!sm.bil) tambah('R8','Sampel moderasi','6.3.2','gagal','Senarai pelajar kosong — bilangan sampel tidak dapat ditentukan.');
+  else if (sm.ada < sm.perlu) tambah('R8','Sampel moderasi','6.3.2','gagal','Perlu ' + sm.perlu + ' sampel (' + sm.perKelompok + ' setiap kelompok), baru ' + sm.ada + '.');
+  else if (!sm.cukupKelompok) tambah('R8','Sampel moderasi','6.3.2','gagal','Kelompok tidak seimbang — T:' + sm.kira.Tinggi + ' S:' + sm.kira.Sederhana + ' R:' + sm.kira.Rendah + ' (perlu ' + sm.perKelompok + ' setiap satu).');
+  else tambah('R8','Sampel moderasi','6.3.2','lulus', sm.ada + ' sampel · T:' + sm.kira.Tinggi + ' S:' + sm.kira.Sederhana + ' R:' + sm.kira.Rendah);
+
+  // R9 ambang beza
+  const amb = ambangModerasi(k);
+  const kep = (k.moderasi.sampel || []).map(s => ({ag:s.ag, ...keputusanSampel(s, amb)}));
+  const perlu2 = kep.filter(x => x.kod === 'pusingan2' || x.kod === 'selaras');
+  if (!kep.length) tambah('R9','Ambang beza moderasi 5%','6.3.2(d-j)','takdinilai','Belum ada sampel dimoderasi.');
+  else if (perlu2.length) tambah('R9','Ambang beza moderasi 5%','6.3.2(d-j)','gagal', perlu2.length + ' sampel melebihi ambang ' + amb + ' markah — moderasi/p penyelarasan belum selesai.');
+  else tambah('R9','Ambang beza moderasi 5%','6.3.2(d-j)','lulus','Semua sampel dalam ambang ' + amb + ' markah.');
+
+  // R10/R11 kes gagal & amat cemerlang
+  const gagal = k.pelajar.filter(p => p.markah !== '' && p.markah != null && num(p.markah) < 50);
+  const cemerlang = k.pelajar.filter(p => p.markah !== '' && p.markah != null && num(p.markah) >= 90);
+  if (gagal.length && !b.borang0404)
+    tambah('R10','Kes gagal (<50%) disemak semula + LAM-PT-04-04','6.3.2(i-j), Lampiran 13','gagal', gagal.length + ' pelajar <50% — borang 04-04 / semakan pen ungu belum direkod.');
+  else if (gagal.length)
+    tambah('R10','Kes gagal (<50%) disemak semula + LAM-PT-04-04','6.3.2(i-j)','lulus', gagal.length + ' kes gagal direkod dalam 04-04.');
+  else tambah('R10','Kes gagal (<50%) disemak semula + LAM-PT-04-04','6.3.2(i-j)','lulus','Tiada kes gagal.');
+
+  if (cemerlang.length && !b.borang0404)
+    tambah('R11','Kes amat cemerlang (≥90%) disemak semula + LAM-PT-04-04','6.3.2(k), Lampiran 13','gagal', cemerlang.length + ' pelajar ≥90% — persetujuan panel belum direkod.');
+  else if (cemerlang.length)
+    tambah('R11','Kes amat cemerlang (≥90%) disemak semula + LAM-PT-04-04','6.3.2(k)','lulus', cemerlang.length + ' kes amat cemerlang direkod.');
+  else tambah('R11','Kes amat cemerlang (≥90%) disemak semula + LAM-PT-04-04','6.3.2(k)','lulus','Tiada kes amat cemerlang.');
+
+  // R12 taburan
+  const tab = gredTaburan(k);
+  const senaraiGred = Object.keys(tab);
+  const kategori = new Set(senaraiGred.map(KATEGORI_GRED));
+  const jumlahAda = k.pelajar.filter(p => p.markah !== '' && p.markah != null).length;
+  const tertinggi = senaraiGred.reduce((a,g) => Math.max(a, tab[g]), 0);
+  const kadar = jumlahAda ? tertinggi / jumlahAda : 0;
+  if (!jumlahAda) tambah('R12','Taburan markah PB','7.2','takdinilai','Belum ada markah pelajar.');
+  else if (senaraiGred.length < 3 || kategori.size < 2) tambah('R12','Taburan markah PB','7.2(a)','gagal','Hanya ' + senaraiGred.length + ' gred merentasi ' + kategori.size + ' kategori — perlu ≥3 gred merentasi ≥2 kategori.');
+  else if (kadar > 0.8) tambah('R12','Taburan markah PB','7.2(b)','amaran','Terlalu terpencong: ' + tertinggi + '/' + jumlahAda + ' (' + Math.round(kadar*100) + '%) dalam satu gred. Sediakan justifikasi KJA.');
+  else tambah('R12','Taburan markah PB','7.2','lulus', senaraiGred.length + ' gred merentasi ' + kategori.size + ' kategori · gred terbesar ' + Math.round(kadar*100) + '%');
+
+  // R13 e-BPBP gate
+  const s16 = (k.langkah[16] || {}).status, s17 = (k.langkah[17] || {}).status;
+  if (s17 === 'siap' && !(s16 === 'siap' || s16 === 'na')) tambah('R13','e-BPBP hanya selepas verifikasi','6.3.3, Jadual 7.1','gagal','Langkah 17 ditanda siap sebelum verifikasi langkah 16.');
+  else if (s16 === 'siap' || s16 === 'na') tambah('R13','e-BPBP hanya selepas verifikasi','6.3.3','lulus','Verifikasi selepas moderasi selesai.');
+  else tambah('R13','e-BPBP hanya selepas verifikasi','6.3.3','takdinilai','Menunggu verifikasi fasa selepas moderasi.');
+
+  // R14 audit
+  if (b.sampelAudit9) tambah('R14','9 sampel diserah untuk audit','6.4(c)','lulus','Sampel audit direkod.');
+  else tambah('R14','9 sampel diserah untuk audit','6.4(c)','amaran','Belum ditanda dihantar ke Unit Peperiksaan dan Penilaian.');
+
+  // R15 maklum balas
+  const perluMb = jumlahAda;
+  if (!perluMb) tambah('R15','Pengakuan maklum balas pelajar','4.10','takdinilai','Belum ada pelajar.');
+  else if (num(b.maklumBalas) < perluMb) tambah('R15','Pengakuan maklum balas pelajar','4.10','gagal', num(b.maklumBalas) + '/' + perluMb + ' pelajar menandatangani pengakuan.');
+  else tambah('R15','Pengakuan maklum balas pelajar','4.10','lulus', perluMb + '/' + perluMb + ' pelajar.');
+
+  return R;
+}
+
+/* ---------- render ---------- */
+function kursusAktif(){ return state.kursus.find(k => k.id === state.aktif) || null; }
+
+function renderSemua(){
+  renderSenarai();
+  const k = kursusAktif();
+  el('kosong').hidden = !!k;
+  el('kandungan').hidden = !k;
+  if (!k) return;
+  renderKepala(); renderProses(); renderSemakan(); renderModerasi(); renderTaburan(); renderTetapan();
+}
+
+function ringkasanKursus(k){
+  const R = jalankanSemakan(k);
+  const gagal = R.filter(r => r.tahap === 'gagal').length;
+  const amar = R.filter(r => r.tahap === 'amaran').length;
+  return {R, gagal, amar, siap: kemajuan(k)};
+}
+
+function renderSenarai(){
+  const q = (el('cari').value || '').toLowerCase();
+  const senarai = state.kursus.filter(k => !q || (k.kod + ' ' + k.nama).toLowerCase().indexOf(q) !== -1);
+  if (!senarai.length){ el('senaraiKursus').innerHTML = '<div class="unit">Tiada kursus sepadan.</div>'; return; }
+  el('senaraiKursus').innerHTML = senarai.map(k => {
+    const {gagal, amar, siap} = ringkasanKursus(k);
+    const pct = Math.round(siap / 17 * 100);
+    const pill = gagal ? '<span class="ralat-teks">' + gagal + ' isu</span>' : (amar ? '<span class="amaran-teks">' + amar + ' amaran</span>' : '<span class="ok-teks">OK</span>');
+    return '<div class="kad ' + (k.id === state.aktif ? 'aktif' : '') + '" data-pilih="' + k.id + '">' +
+      '<div class="kod">' + esc(k.kod || '—') + '</div>' +
+      '<div class="nama">' + esc(k.nama || 'Tanpa nama') + '</div>' +
+      '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
+      '<div class="kecil"><span>' + siap + '/17 langkah</span>' + pill + '</div></div>';
+  }).join('');
+}
+
+function renderKepala(){
+  const k = kursusAktif();
+  const {gagal, amar, siap} = ringkasanKursus(k);
+  el('hNama').textContent = (k.kod ? k.kod + ' · ' : '') + (k.nama || 'Kursus baharu');
+  el('hSub').textContent = [k.program, k.semester, k.pensyarah].filter(Boolean).join(' · ') || 'Lengkapkan tetapan kursus';
+  el('metrik').innerHTML =
+    '<div><b>' + siap + '/17</b><span>langkah selesai</span></div>' +
+    '<div><b class="' + (gagal ? 'ralat-teks' : 'ok-teks') + '">' + gagal + '</b><span>isu gagal</span></div>' +
+    '<div><b class="' + (amar ? 'amaran-teks' : '') + '">' + amar + '</b><span>amaran</span></div>' +
+    '<div><b>' + kiraHariAsas(k.minggu) + '</b><span>hari asas PB</span></div>';
+}
+
+function renderProses(){
+  const k = kursusAktif();
+  let html = '<div class="ringkas">Klik status langkah. Langkah yang bergantung pada langkah sebelumnya ditandakan <b>tersekat</b> sehingga langkah induk selesai. ' +
+    'Status <b>N/A</b> dibenarkan hanya bila panduan menyatakan langkah itu tidak berkenaan (contoh: 1 pemeriksa sahaja).</div>';
+  let fasaSemasa = '';
+  STEPS.forEach(s => {
+    if (s.fasa !== fasaSemasa){ fasaSemasa = s.fasa; html += '<div class="fasa" style="margin-top:14px">' + esc(fasaSemasa) + '</div>'; }
+    const {st, tersekat} = statusLangkah(k, s.no);
+    const L = k.langkah[s.no] || {status:'belum', tarikh:'', catatan:''};
+    const kls = 'langkah' + (st === 'siap' ? ' siap' : st === 'na' ? ' na' : '') + (tersekat ? ' tersekat' : '');
+    html += '<div class="' + kls + '" data-langkah="' + s.no + '">' +
+      '<div class="hd"><div class="no">' + (st === 'siap' ? '✓' : st === 'na' ? '–' : s.no) + '</div>' +
+      '<div class="isi"><div class="tajuk">' + s.no + '. ' + esc(s.nama) + (tersekat ? ' <span class="amaran-teks">· tersekat</span>' : '') + '</div>' +
+      '<div class="kecil"><b>PIC:</b> ' + esc(s.pic) + ' · <b>Borang:</b> ' + esc(s.borang) + '</div>' +
+      (FASA_LAIN[s.no] ? '<div class="kecil">' + esc(FASA_LAIN[s.no]) + '</div>' : '') + '</div>' +
+      '<div style="width:120px"><select data-step-status="' + s.no + '">' +
+        ['belum','siap','na'].map(v => '<option value="' + v + '"' + (L.status === v ? ' selected' : '') + '>' +
+          (v === 'belum' ? 'Belum' : v === 'siap' ? 'Selesai' : 'N/A') + '</option>').join('') +
+      '</select></div></div>' +
+      '<div class="bd">' +
+        '<div><label>Tarikh</label><input type="date" data-step-tarikh="' + s.no + '" value="' + esc(L.tarikh) + '"></div>' +
+        '<div><label>Catatan / bukti</label><input data-step-catatan="' + s.no + '" value="' + esc(L.catatan) + '" placeholder="no. rujukan, nama fail, dll."></div>' +
+        (s.no === 3 ? '<div class="penuh"><label>Bukti JST</label><div class="grid3">' +
+            '<input data-bukti="hpk" value="' + esc(k.bukti.hpk) + '" placeholder="HPK (asingkan dengan ;)">' +
+            '<input data-bukti="objektif" value="' + esc(k.bukti.objektif) + '" placeholder="Objektif PB">' +
+            '<input type="number" min="0" data-bukti="bilTajuk" value="' + esc(k.bukti.bilTajuk) + '" placeholder="Bil. tajuk diuji">' +
+            '</div></div>' : '') +
+        (s.no === 3 || s.no === 8 ? '<div class="penuh baris">' +
+            '<label style="margin:0"><input type="checkbox" style="width:auto" data-bukti-chk="mukaDepan11"' + (k.bukti.mukaDepan11 ? ' checked' : '') + '> 11 butiran muka depan 4.6(iii)</label>' +
+            '<label style="margin:0"><input type="checkbox" style="width:auto" data-bukti-chk="mukaDepan8"' + (k.bukti.mukaDepan8 ? ' checked' : '') + '> 8 butiran muka depan 7.1(c)</label>' +
+            '<label style="margin:0"><input type="checkbox" style="width:auto" data-bukti-chk="jsu"' + (k.jsu ? ' checked' : '') + '> JSU disediakan</label>' +
+            '</div>' : '') +
+        (s.no === 16 ? '<div class="penuh baris">' +
+            '<label style="margin:0"><input type="checkbox" style="width:auto" data-bukti-chk="borang0404"' + (k.bukti.borang0404 ? ' checked' : '') + '> LAM-PT-04-04 lengkap</label>' +
+            '<label style="margin:0"><input type="checkbox" style="width:auto" data-bukti-chk="sampelAudit9"' + (k.bukti.sampelAudit9 ? ' checked' : '') + '> 9 sampel diserah untuk audit</label>' +
+            '</div>' : '') +
+        (s.no === 11 || s.no === 15 ? '<div class="penuh"><label>Bilangan pengakuan maklum balas pelajar ditandatangani</label>' +
+            '<input type="number" min="0" data-bukti="maklumBalas" value="' + esc(k.bukti.maklumBalas) + '"></div>' : '') +
+      '</div></div>';
+  });
+  el('p-proses').innerHTML = html;
+}
+
+function renderSemakan(){
+  const k = kursusAktif();
+  const R = jalankanSemakan(k);
+  const ikon = t => t === 'lulus' ? '✓' : t === 'gagal' ? '✕' : t === 'amaran' ? '!' : '–';
+  const label = t => t === 'lulus' ? 'Lulus' : t === 'gagal' ? 'Gagal' : t === 'amaran' ? 'Amaran' : 'Tak dinilai';
+  const gagal = R.filter(r => r.tahap === 'gagal');
+  el('p-semakan').innerHTML =
+    '<div class="kotak"><div class="baris spread"><h3>Semakan automatik (' + R.length + ' peraturan)</h3>' +
+      '<span class="' + (gagal.length ? 'ralat-teks' : 'ok-teks') + '">' + (gagal.length ? gagal.length + ' perlu tindakan' : 'Tiada isu gagal') + '</span></div>' +
+      R.map(r => '<div class="sem"><div class="tanda ' + r.tahap + '">' + ikon(r.tahap) + '</div>' +
+        '<div class="teks"><b>' + r.id + '</b> ' + esc(r.nama) + ' — <span class="' +
+          (r.tahap === 'gagal' ? 'ralat-teks' : r.tahap === 'amaran' ? 'amaran-teks' : r.tahap === 'lulus' ? 'ok-teks' : 'unit') + '">' +
+          label(r.tahap) + '</span><small>' + esc(r.mesej) + ' <i>(' + esc(r.rujukan) + ')</i></small></div></div>').join('') +
+    '</div>' +
+    '<div class="kotak"><h3>Semakan pendaftaran</h3><table class="jadual"><tbody>' +
+      baris('Minggu kuliah', k.minggu) + baris('JPP PB', k.jppPB) + baris('Wajaran PB / PEP', k.wpb + '% / ' + k.wpep + '%') +
+      baris('Jumlah wajaran tugasan', bundar1(jumlahWajaran(k)) + '% (PB ' + bundar1(k.wpb) + '%)') +
+      baris('Pemeriksa', k.pemeriksa) + baris('Skala markah tugasan', k.skala) +
+      baris('Ambang moderasi', ambangModerasi(k) + ' markah') +
+      baris('Pelajar', k.pelajar.length + ' orang') +
+    '</tbody></table></div>';
+}
+function baris(a, b){ return '<tr><th style="width:45%">' + esc(a) + '</th><td>' + esc(b) + '</td></tr>'; }
+
+function renderModerasi(){
+  const k = kursusAktif();
+  const sm = semakSampel(k);
+  const amb = ambangModerasi(k);
+  const satuPemeriksa = num(k.pemeriksa) <= 1;
+  const barisSampel = (k.moderasi.sampel || []).map((s, i) => {
+    const kep = keputusanSampel(s, amb);
+    return '<tr><td><input data-sampel="ag" data-i="' + i + '" value="' + esc(s.ag) + '" list="senaraiAg"></td>' +
+      '<td class="n"><select data-sampel="kelompok" data-i="' + i + '">' +
+        ['Tinggi','Sederhana','Rendah'].map(v => '<option' + (s.kelompok === v ? ' selected' : '') + '>' + v + '</option>').join('') + '</select></td>' +
+      '<td class="n"><input type="number" step="0.1" data-sampel="p1" data-i="' + i + '" value="' + esc(s.p1) + '"></td>' +
+      '<td class="n"><input type="number" step="0.1" data-sampel="p2" data-i="' + i + '" value="' + esc(s.p2) + '"></td>' +
+      '<td class="n"><input type="number" step="0.1" data-sampel="p3" data-i="' + i + '" value="' + esc(s.p3) + '"></td>' +
+      '<td class="' + (kep.kod === 'kekal' ? 'ok-teks' : kep.kod === 'belum' ? 'unit' : 'ralat-teks') + '">' + esc(kep.teks) + '</td>' +
+      '<td class="a"><button class="bahaya" data-buang-sampel="' + i + '">✕</button></td></tr>';
+  }).join('');
+
+  el('p-moderasi').innerHTML =
+    '<div class="kotak"><div class="baris spread"><h3>Keperluan sampel (6.3.2)</h3>' +
+      '<span class="' + (satuPemeriksa ? 'unit' : sm.cukupKelompok && sm.ada >= sm.perlu ? 'ok-teks' : 'ralat-teks') + '">' +
+      (satuPemeriksa ? '1 pemeriksa — moderasi tidak perlu' : sm.ada + '/' + sm.perlu + ' sampel') + '</span></div>' +
+      '<div class="grid3" style="margin-bottom:8px">' +
+        '<div><label>Bilangan pemeriksa</label><input type="number" min="1" data-field="pemeriksa" value="' + esc(k.pemeriksa) + '"></div>' +
+        '<div><label>Skala markah tugasan</label><input type="number" min="1" data-field="skala" value="' + esc(k.skala) + '"></div>' +
+        '<div><label>Ambang beza (auto)</label><input value="' + amb + ' markah" disabled></div>' +
+      '</div>' +
+      '<div class="ringkas">' + (sm.bil >= 15 ? '≥15 skrip → 3 tinggi + 3 sederhana + 3 rendah (9 sampel).'
+        : sm.bil > 0 ? '<15 skrip → 1 tinggi + 1 sederhana + 1 rendah (3 sampel).'
+        : 'Daftarkan pelajar di tab Taburan Markah untuk kiraan sampel automatik.') +
+        ' Jika pemeriksa &gt;9, satu sampel daripada setiap pemeriksa. Beza &lt; ' + amb + ' markah = kekal markah P1.</div></div>' +
+    '<div class="kotak"><div class="baris spread"><h3>Sampel moderasi (LAM-PT-04-02)</h3>' +
+      '<button data-tambah-sampel="1">+ Sampel</button></div>' +
+      '<table class="jadual"><thead><tr><th>Angka giliran</th><th>Kelompok</th><th>P1</th><th>P2</th><th>P3</th><th>Keputusan</th><th></th></tr></thead>' +
+      '<tbody>' + (barisSampel || '<tr><td colspan="7" class="unit">Belum ada sampel.</td></tr>') + '</tbody></table>' +
+      '<datalist id="senaraiAg">' + k.pelajar.map(p => '<option value="' + esc(p.ag) + '">' + esc(p.nama) + '</option>').join('') + '</datalist>' +
+      '</div>' +
+    '<div class="kotak"><h3>Tindakan susulan</h3>' +
+      ((k.moderasi.sampel || []).map(s => { const kep = keputusanSampel(s, amb);
+        if (kep.kod === 'belum') return '';
+        if (kep.kod === 'kekal') return '<div class="sem"><div class="tanda lulus">✓</div><div class="teks">' + esc(s.ag) + ' — ' + esc(kep.teks) + '</div></div>';
+        return '<div class="sem"><div class="tanda gagal">✕</div><div class="teks">' + esc(s.ag) + ' — ' + esc(kep.teks) + '</div></div>';
+      }).join('') || '<div class="unit">Tiada tindakan.</div>') +
+      '</div>';
+}
+
+function renderTaburan(){
+  const k = kursusAktif();
+  const tab = gredTaburan(k);
+  const jumlah = k.pelajar.filter(p => p.markah !== '' && p.markah != null).length;
+  const urut = ['A+','A','A-','B+','B','B-','C+','C','C-','D+','D','E','F'];
+  const maks = Math.max(1, ...urut.map(g => tab[g] || 0));
+  const hist = urut.filter(g => tab[g]).map(g =>
+    '<div class="b"><span class="lbl">' + g + '</span><span class="bar"><i style="width:' + Math.round((tab[g] / maks) * 100) + '%"></i></span>' +
+    '<span class="n">' + tab[g] + '</span></div>').join('') || '<div class="unit">Belum ada markah.</div>';
+
+  const barisPelajar = k.pelajar.map((p, i) =>
+    '<tr><td><input data-pel="ag" data-i="' + i + '" value="' + esc(p.ag) + '"></td>' +
+    '<td><input data-pel="nama" data-i="' + i + '" value="' + esc(p.nama) + '"></td>' +
+    '<td class="n"><input type="number" step="0.1" data-pel="markah" data-i="' + i + '" value="' + esc(p.markah) + '"></td>' +
+    '<td class="n">' + (p.markah === '' || p.markah == null ? '—' : gred(num(p.markah))) + '</td>' +
+    '<td class="a"><button class="bahaya" data-buang-pel="' + i + '">✕</button></td></tr>').join('');
+
+  el('p-taburan').innerHTML =
+    '<div class="kotak"><div class="baris spread"><h3>Taburan gred (7.2 · LAM-PT-04-03)</h3><span class="unit">' + jumlah + ' pelajar bermarkah</span></div>' +
+      '<div class="hist">' + hist + '</div></div>' +
+    '<div class="kotak"><div class="baris spread"><h3>Markah pelajar</h3><button data-tambah-pel="1">+ Pelajar</button></div>' +
+      '<div class="baris" style="margin-bottom:8px"><textarea id="tampal" rows="3" placeholder="Tampal di sini: angkaGiliran,nama,markah — satu baris seorang"></textarea></div>' +
+      '<div class="baris" style="margin-bottom:10px"><button data-tampal="1">Tampal senarai</button><span class="unit">Pemisah koma atau tab</span></div>' +
+      '<table class="jadual"><thead><tr><th>Angka giliran</th><th>Nama</th><th>Markah</th><th>Gred</th><th></th></tr></thead><tbody>' +
+      (barisPelajar || '<tr><td colspan="5" class="unit">Belum ada pelajar.</td></tr>') + '</tbody></table></div>';
+}
+
+function renderTetapan(){
+  const k = kursusAktif();
+  const barisTug = k.tugasan.map((t, i) =>
+    '<tr><td><input data-tug="nama" data-i="' + i + '" value="' + esc(t.nama) + '"></td>' +
+    '<td class="n"><select data-tug="jenis" data-i="' + i + '">' + ['Individu','Kumpulan'].map(v => '<option' + (t.jenis === v ? ' selected' : '') + '>' + v + '</option>').join('') + '</select></td>' +
+    '<td class="n"><select data-tug="cara" data-i="' + i + '">' + ['Individu','Kumpulan','Campuran'].map(v => '<option' + (t.cara === v ? ' selected' : '') + '>' + v + '</option>').join('') + '</select></td>' +
+    '<td class="n"><input type="number" step="0.5" data-tug="wajaran" data-i="' + i + '" value="' + esc(t.wajaran) + '"></td>' +
+    '<td class="n"><input type="number" step="0.5" data-tug="jpp" data-i="' + i + '" value="' + esc(t.jpp) + '"></td>' +
+    '<td class="n">' + kiraTempohTugasan(t.jpp, k.jppPB, kiraHariAsas(k.minggu)) + 'h</td>' +
+    '<td class="a"><button class="bahaya" data-buang-tug="' + i + '">✕</button></td></tr>').join('');
+
+  const medan = [
+    ['kod','Kod kursus'],['nama','Nama kursus'],['program','Program'],['semester','Semester / sesi'],
+    ['pensyarah','Pensyarah / penyelaras'],['sme','Pakar Bidang (SME)'],['kja','Ketua Jabatan (KJA)'],['pd','Pemeriksa Dalam (PD)']
+  ].map(([f,l]) => '<div><label>' + l + '</label><input data-field="' + f + '" value="' + esc(k[f]) + '"></div>').join('');
+
+  el('p-tetapan').innerHTML =
+    '<div class="kotak"><h3>Maklumat kursus</h3><div class="grid2">' + medan + '</div>' +
+      '<div class="grid3" style="margin-top:10px">' +
+        '<div><label>Minggu kuliah</label><input type="number" min="1" data-field="minggu" value="' + esc(k.minggu) + '"></div>' +
+        '<div><label>JPP PB (jam)</label><input type="number" step="0.5" min="0" data-field="jppPB" value="' + esc(k.jppPB) + '"></div>' +
+        '<div><label>Wajaran PB (%)</label><input type="number" min="0" max="100" data-field="wpb" value="' + esc(k.wpb) + '"></div>' +
+        '<div><label>Wajaran peperiksaan (%)</label><input type="number" min="0" max="100" data-field="wpep" value="' + esc(k.wpep) + '"></div>' +
+        '<div><label>Pemeriksa</label><input type="number" min="1" data-field="pemeriksa" value="' + esc(k.pemeriksa) + '"></div>' +
+        '<div><label>Skala markah</label><input type="number" min="1" data-field="skala" value="' + esc(k.skala) + '"></div>' +
+      '</div></div>' +
+    '<div class="kotak"><div class="baris spread"><h3>Tugasan PB</h3><div class="baris">' +
+      '<span class="unit">Jumlah wajaran: <b>' + bundar1(jumlahWajaran(k)) + '%</b> / PB ' + bundar1(k.wpb) + '% · hari asas ' + kiraHariAsas(k.minggu) + ' hari</span>' +
+      '<button data-tambah-tug="1">+ Tugasan</button></div></div>' +
+      '<table class="jadual"><thead><tr><th>Nama</th><th>Jenis</th><th>Cara markah</th><th>Wajaran %</th><th>JPP</th><th>Tempoh</th><th></th></tr></thead><tbody>' +
+      (barisTug || '<tr><td colspan="7" class="unit">Belum ada tugasan.</td></tr>') + '</tbody></table></div>' +
+    '<div class="kotak"><div class="baris spread"><h3>Data kursus</h3><div class="baris">' +
+      '<button data-eksport="1">Eksport CSV</button>' +
+      '<button class="bahaya" data-padam="1">Padam kursus</button></div></div>' +
+      '<div class="unit">Kemas kini terakhir: ' + (k.dikemaskini ? new Date(k.dikemaskini).toLocaleString('ms-MY') : '—') + '</div></div>';
+}
+
+/* ---------- cetak ---------- */
+function cetak(){
+  const k = kursusAktif(); if (!k) return;
+  const R = jalankanSemakan(k);
+  const tab = gredTaburan(k);
+  el('cetak').innerHTML =
+    '<h2 style="margin:0 0 4px">Laporan Semakan Proses PB</h2>' +
+    '<div style="font-size:12px;margin-bottom:12px">' + esc(k.kod) + ' · ' + esc(k.nama) + ' · ' + esc(k.program) + ' · ' + esc(k.semester) + '</div>' +
+    '<table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:14px">' +
+      '<tr><th style="text-align:left;border:1px solid #999;padding:4px">Perkara</th><th style="text-align:left;border:1px solid #999;padding:4px">Nilai</th></tr>' +
+      '<tr><td style="border:1px solid #999;padding:4px">Pensyarah</td><td style="border:1px solid #999;padding:4px">' + esc(k.pensyarah) + '</td></tr>' +
+      '<tr><td style="border:1px solid #999;padding:4px">SME / KJA / PD</td><td style="border:1px solid #999;padding:4px">' + esc(k.sme) + ' / ' + esc(k.kja) + ' / ' + esc(k.pd) + '</td></tr>' +
+      '<tr><td style="border:1px solid #999;padding:4px">Minggu / hari asas PB</td><td style="border:1px solid #999;padding:4px">' + k.minggu + ' minggu / ' + kiraHariAsas(k.minggu) + ' hari</td></tr>' +
+      '<tr><td style="border:1px solid #999;padding:4px">Langkah selesai</td><td style="border:1px solid #999;padding:4px">' + kemajuan(k) + '/17</td></tr>' +
+    '</table>' +
+    '<table style="width:100%;border-collapse:collapse;font-size:11.5px;margin-bottom:14px">' +
+      '<tr><th style="text-align:left;border:1px solid #999;padding:3px">ID</th><th style="text-align:left;border:1px solid #999;padding:3px">Peraturan</th><th style="text-align:left;border:1px solid #999;padding:3px">Status</th><th style="text-align:left;border:1px solid #999;padding:3px">Butiran</th></tr>' +
+      R.map(r => '<tr><td style="border:1px solid #999;padding:3px">' + r.id + '</td><td style="border:1px solid #999;padding:3px">' + esc(r.nama) + '</td><td style="border:1px solid #999;padding:3px">' + r.tahap + '</td><td style="border:1px solid #999;padding:3px">' + esc(r.mesej) + '</td></tr>').join('') +
+    '</table>' +
+    '<div style="font-size:12px;margin-bottom:6px">Taburan gred: ' + (Object.keys(tab).map(g => g + '=' + tab[g]).join(', ') || '—') + '</div>' +
+    '<div style="margin-top:26px;display:flex;gap:40px;font-size:12px"><div>_____________________<br>Pensyarah</div><div>_____________________<br>Pemeriksa Dalam</div><div>_____________________<br>Ketua Jabatan</div></div>';
+  setTimeout(() => window.print(), 60);
+}
+
+/* ---------- eksport CSV ---------- */
+function eksportCSV(){
+  const k = kursusAktif(); if (!k) return;
+  const baris = [['Langkah','Proses','PIC','Borang','Status','Tarikh','Catatan']];
+  STEPS.forEach(s => { const L = k.langkah[s.no] || {}; baris.push([s.no, s.nama, s.pic, s.borang, L.status || 'belum', L.tarikh || '', L.catatan || '']); });
+  const csv = baris.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\r\n');
+  const blob = new Blob(['\uFEFF' + csv], {type:'text/csv;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'semakan-pb-' + (k.kod || 'kursus') + '.csv';
+  a.click();
+}
+
+/* ---------- peristiwa ---------- */
+document.addEventListener('click', e => {
+  const t = e.target.closest('button, .kad');
+  if (!t) return;
+  if (t.dataset.pilih){ state.aktif = t.dataset.pilih; renderSemua(); return; }
+  if (t.id === 'btnBaru'){ el('modalBaru').classList.add('aktif'); return; }
+  if (t.id === 'batalBaru'){ el('modalBaru').classList.remove('aktif'); return; }
+  if (t.id === 'btnCetak'){ cetak(); return; }
+  if (t.id === 'btnDemo'){
+    const d = kursusDemo(); state.kursus.push(d); state.aktif = d.id; simpan(); renderSemua(); return;
+  }
+  if (t.id === 'simpanBaru'){
+    const k = kursusKosong(el('bKod').value.trim(), el('bNama').value.trim(), el('bProg').value.trim(), el('bSem').value.trim(), el('bMinggu').value, el('bWPB').value);
+    state.kursus.push(k); state.aktif = k.id;
+    el('modalBaru').classList.remove('aktif'); simpan(); renderSemua(); return;
+  }
+  if (t.dataset.tambahTug){ const k = kursusAktif(); k.tugasan.push({nama:'Tugasan ' + (k.tugasan.length + 1), jenis:'Individu', cara:'Individu', wajaran:0, jpp:1}); simpan(); renderSemua(); return; }
+  if (t.dataset.buangTug != null){ const k = kursusAktif(); k.tugasan.splice(+t.dataset.buangTug, 1); simpan(); renderSemua(); return; }
+  if (t.dataset.tambahPel){ const k = kursusAktif(); k.pelajar.push({ag:'', nama:'', markah:''}); simpan(); renderSemua(); return; }
+  if (t.dataset.buangPel != null){ const k = kursusAktif(); k.pelajar.splice(+t.dataset.buangPel, 1); simpan(); renderSemua(); return; }
+  if (t.dataset.tambahSampel){ const k = kursusAktif(); k.moderasi.sampel.push({ag:'', kelompok:'Tinggi', p1:'', p2:'', p3:''}); simpan(); renderSemua(); return; }
+  if (t.dataset.buangSampel != null){ const k = kursusAktif(); k.moderasi.sampel.splice(+t.dataset.buangSampel, 1); simpan(); renderSemua(); return; }
+  if (t.dataset.tampal){ tampalSenarai(); return; }
+  if (t.dataset.eksport){ eksportCSV(); return; }
+  if (t.dataset.padam){
+    const k = kursusAktif();
+    if (!confirm('Padam kursus ' + (k.kod || k.nama) + '? Tindakan ini tidak boleh dibatalkan.')) return;
+    state.kursus = state.kursus.filter(x => x.id !== k.id);
+    state.aktif = state.kursus.length ? state.kursus[0].id : null;
+    simpan(); renderSemua(); return;
+  }
+  if (t.dataset.tab || t.closest('.tabbar')){
+    const b = e.target.closest('.tabbar button');
+    if (b){ tabAktif = b.dataset.tab;
+      document.querySelectorAll('.tabbar button').forEach(x => x.classList.toggle('aktif', x === b));
+      document.querySelectorAll('.panel').forEach(p => p.classList.toggle('aktif', p.id === 'p-' + tabAktif));
+    }
+  }
+});
+
+document.addEventListener('change', e => {
+  const t = e.target;
+  const k = kursusAktif(); if (!k) return;
+
+  if (t.dataset.stepStatus){ k.langkah[+t.dataset.stepStatus].status = t.value; simpan(); renderSemua(); return; }
+  if (t.dataset.stepTarikh){ k.langkah[+t.dataset.stepTarikh].tarikh = t.value; simpan(); return; }
+  if (t.dataset.stepCatatan){ k.langkah[+t.dataset.stepCatatan].catatan = t.value; simpan(); return; }
+  if (t.dataset.bukti){ k.bukti[t.dataset.bukti] = t.value; simpan(); renderSemua(); return; }
+  if (t.dataset.buktiChk){ k.bukti[t.dataset.buktiChk] = t.checked; simpan(); renderSemua(); return; }
+  if (t.dataset.field){
+    const f = t.dataset.field;
+    k[f] = f === 'kod' || f === 'nama' || f === 'program' || f === 'semester' || f === 'pensyarah' || f === 'sme' || f === 'kja' || f === 'pd' ? t.value : num(t.value);
+    simpan(); renderSemua(); return;
+  }
+  if (t.dataset.tug){ k.tugasan[+t.dataset.i][t.dataset.tug] = t.type === 'number' ? num(t.value) : t.value; simpan(); renderSemua(); return; }
+  if (t.dataset.pel){ k.pelajar[+t.dataset.i][t.dataset.pel] = t.dataset.pel === 'markah' ? t.value : t.value; simpan(); renderSemua(); return; }
+  if (t.dataset.sampel){ k.moderasi.sampel[+t.dataset.i][t.dataset.sampel] = t.value; simpan(); renderSemua(); return; }
+});
+
+function tampalSenarai(){
+  const k = kursusAktif(); if (!k) return;
+  const teks = el('tampal').value || '';
+  const baris = teks.split(/\r?\n/).map(b => b.trim()).filter(Boolean);
+  let berjaya = 0;
+  baris.forEach(b => {
+    const bah = b.split(/\t|,/).map(x => x.trim());
+    if (bah.length < 3) return;
+    const markah = bah[2];
+    if (!sudahAdaPelajar(k, bah[0])) { k.pelajar.push({ag:bah[0], nama:bah[1], markah: markah}); berjaya++; }
+  });
+  if (!berjaya) alert('Tiada baris sah. Format: angkaGiliran,nama,markah');
+  simpan(); renderSemua();
+}
+function sudahAdaPelajar(k, ag){ return k.pelajar.some(p => String(p.ag).trim() === String(ag).trim()); }
+
+el('cari').addEventListener('input', renderSenarai);
+el('versiTeks').textContent = 'v' + VERSI + ' · ' + (MOD_DEMO ? 'demo' : 'live');
+muatData();
+</script>
+</body>
+</html>
