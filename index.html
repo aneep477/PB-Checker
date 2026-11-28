@@ -209,8 +209,8 @@ section#utama{padding:16px 20px 60px;overflow:auto}
    - 6.2/6.3.2/Lampiran 7 pemeriksaan & moderasi
    - 7.2 taburan markah
    ============================================================ */
-const VERSI = '1.0.0';
-const urlAPI = 'GANTI_URL_EXEC_ANDA';
+const VERSI = '1.0.1';
+const urlAPI = 'https://script.google.com/macros/s/AKfycbzBmodOh-vIDgf7eCnYfrPJL7pFqL0M7vMHto6VfiKPA8a3i1uFFtlYNtARY3Is5Azx5Q/exec';
 const KUNCI_DATA = '';   // tampal kunci dari tunjukKunciData() jika kunci diaktifkan
 const MOD_DEMO = urlAPI.indexOf('GANTI_URL_EXEC_ANDA') !== -1;
 const KUNCI_STOR = 'sistem-pb-v1';
@@ -333,6 +333,7 @@ function demoAPI(aksi, muatan){
   const d = bacaDemo() || {kursus: [], versi: VERSI};
   if (aksi === 'muat') return Promise.resolve({status:'ok', kursus: d.kursus || [], demo:true, versi: VERSI});
   if (aksi === 'simpan'){ tulisDemo({kursus: muatan.kursus || [], versi: VERSI}); return Promise.resolve({status:'ok', demo:true}); }
+  if (aksi === 'padam'){ tulisDemo({kursus: (d.kursus || []).filter(k => k.id !== muatan.id), versi: VERSI}); return Promise.resolve({status:'ok', demo:true}); }
   return Promise.resolve({status:'ralat', message:'Aksi tidak dikenali: ' + aksi});
 }
 function setSync(kelas, teks){
@@ -830,6 +831,7 @@ document.addEventListener('click', e => {
   if (t.dataset.padam){
     const k = kursusAktif();
     if (!confirm('Padam kursus ' + (k.kod || k.nama) + '? Tindakan ini tidak boleh dibatalkan.')) return;
+    panggil('padam', {id: k.id}).catch(() => {});
     state.kursus = state.kursus.filter(x => x.id !== k.id);
     state.aktif = state.kursus.length ? state.kursus[0].id : null;
     simpan(); renderSemua(); return;
